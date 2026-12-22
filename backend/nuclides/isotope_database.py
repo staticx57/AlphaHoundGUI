@@ -221,7 +221,6 @@ ISOTOPE_DATABASE = ISOTOPE_DATABASE_SIMPLE
 import logging
 logger = logging.getLogger(__name__)
 import json
-import math
 import os
 import shutil
 import threading
@@ -260,14 +259,16 @@ def validate_custom_isotope(name, energies):
     if bad:
         raise ValueError("The name may hold letters, digits, spaces and - _ . ( ) + , : only (not "
                          + " ".join(repr(c) for c in bad[:5]) + ")")
+    if not any(c.isalnum() for c in name):
+        raise ValueError("The name needs at least one letter or digit")   # "." and ".." could not be deleted: they are path steps in a URL
     if not isinstance(energies, (list, tuple)) or not energies:
         raise ValueError("At least one energy (keV) is required")
     if len(energies) > CUSTOM_ENERGIES_MAX:
         raise ValueError(f"More than {CUSTOM_ENERGIES_MAX} energies")
     clean = []
     for e in energies:
-        if isinstance(e, bool) or not isinstance(e, (int, float)) or not math.isfinite(e) \
-                or not 0 < e <= CUSTOM_ENERGY_MAX_KEV:
+        # The range also refuses NaN and Infinity (math.isfinite fails on an integer too large for a float)
+        if isinstance(e, bool) or not isinstance(e, (int, float)) or not 0 < e <= CUSTOM_ENERGY_MAX_KEV:
             raise ValueError(f"Each energy must be a number above 0 and at most {CUSTOM_ENERGY_MAX_KEV:.0f} keV")
         clean.append(float(e))
     return name, clean

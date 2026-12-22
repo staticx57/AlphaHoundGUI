@@ -208,6 +208,21 @@ def test_an_imported_file_keeps_its_good_entries_and_names_the_rest(isotope_file
     assert set(client.get("/isotopes/custom").json()) == {"Good-1", "Also good"}
 
 
+@pytest.mark.parametrize("name", [".", "..", "- -", "(+)"])
+def test_a_name_needs_a_letter_or_a_digit(isotope_file, name):
+    """'.' and '..' are path steps in a URL: such an entry could be added and never deleted."""
+    assert client.post("/isotopes/custom", json={"name": name, "energies": [100.0]}).status_code == 400
+    assert not isotope_file.exists()
+
+
+def test_an_integer_too_large_for_a_float_is_skipped_like_any_bad_energy(isotope_file):
+    """It ended the import as a 500 half way: the entries before it were stored, those after it lost."""
+    response = client.post("/isotopes/custom/import", json={"First": [100], "Huge": [10 ** 400], "Last": [200]})
+    assert response.status_code == 200
+    assert [s["name"] for s in response.json()["skipped"]] == ["Huge"]
+    assert set(client.get("/isotopes/custom").json()) == {"First", "Last"}
+
+
 def test_a_list_left_where_the_old_code_wrote_it_is_carried_over(tmp_path, monkeypatch):
     old = tmp_path / "custom_isotopes.json"
     old.write_text('{"Old-1": [123.4]}', encoding="utf-8")

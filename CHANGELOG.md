@@ -2,7 +2,7 @@
 
 ## [Unreleased: server hardening] - NOT YET VALIDATED BY THE OWNER
 
-Branch `fix/server-hardening`. Automated checks pass (backend suite 1132, browser suite 217/217 on a second instance, ESLint scope check). Not yet
+Branch `fix/server-hardening`. Automated checks pass (backend suite 1137, browser suite 217/217 on a second instance, ESLint scope check). Not yet
 tried by the owner in normal use, on a phone on the LAN, or against a real Radiacode; nothing here has run on hardware. Revise this entry after that.
 
 ### Security
@@ -15,7 +15,7 @@ tried by the owner in normal use, on a phone on the LAN, or against a real Radia
   that are not finite, outside a0 +-100 keV, a1 0.5-10 keV/channel, a2 +-0.005, or that do not rise over all 1024 channels. The bounds are a judgement, not
   taken from RadiaCode documentation.
 - **Custom isotope names** are validated on the server (letters, digits, spaces and `- _ . ( ) + , :`, up to 64 characters; 1-50 energies up to 20,000 keV;
-  at most 500 isotopes) and escaped wherever the page shows an isotope, chain or history file name. An import keeps its good entries and lists the others
+  at least one letter or digit in the name; at most 500 isotopes) and escaped wherever the page shows an isotope, chain or history file name. An import keeps its good entries and lists the others
   under `skipped` with the reason.
 
 ### Fixed
@@ -29,7 +29,7 @@ tried by the owner in normal use, on a phone on the LAN, or against a real Radia
 - The WebSocket handler disconnected the AlphaHound on the event loop; it runs in a thread like the routes do.
 
 ### Tests
-- `tests/test_server_hardening.py` (60 tests). Existing fakes updated: socket `headers`, chunked `read`, 11 required packages instead of 12.
+- `tests/test_server_hardening.py` (65 tests). Existing fakes updated: socket `headers`, chunked `read`, 11 required packages instead of 12.
 
 ## [Session 2026-10-05, part 2] - TODO closure: presets, chain matching, single-line rule, Compton-edge hint, tests
 
